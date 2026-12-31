@@ -4,7 +4,7 @@
 window.GIFT = {
   name: "my love",            // her name or pet name
   from: "Your husband",       // how you sign off
-  intro: "Twenty-one songs, and a reason for each one. Touch anything in this sky and it will sing to you.",
+  intro: "songs, and a reason for each one. Touch anything in this sky and it will sing to you.",
   letter: [
     "I am not always good at saying things. These songs are, so I borrowed them for today.",
     "Play them while you make coffee, on a long drive, or on a day when I have been difficult. Wherever you press play, it means the same thing: I am glad you were born, and I am glad it is you."
