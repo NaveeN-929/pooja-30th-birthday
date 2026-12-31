@@ -41,28 +41,29 @@ float H(vec3 p){float q=smoothstep(.35,.62,n3(p*1.9+4.));return crat(p*2.1)*.16+
 void main(){vec2 m=(vUv*2.-1.)*1.02;float r=dot(m,m);if(r>1.){gl_FragColor=vec4(0.);return;}
  vec3 n=vec3(m,sqrt(1.-r)),s=n+vec3(3.1,1.7,5.3);
  vec3 u=normalize(cross(vec3(0,1,.01),n)),v=cross(n,u);float e=.004,h=H(s);
- vec3 N=normalize(n-(u*(H(s+u*e)-h)+v*(H(s+v*e)-h))/e*.42);
+ vec3 N=normalize(n-(u*(H(s+u*e)-h)+v*(H(s+v*e)-h))/e*.2);
  float mare=smoothstep(.46,.62,f3(s*1.55+f3(s*3.)*.5));
  vec3 ty=normalize(vec3(.18,-.72,.6));float a=atan(dot(n-ty,u),dot(n-ty,v)),dt=distance(n,ty);
  float ray=pow(n2(vec2(a*7.,2.)),3.)*exp(-dt*1.7)*1.1+exp(-dt*14.)*.5;
  vec3 alb=mix(vec3(.98,.9,.8),vec3(.52,.43,.42),mare*.92)*(.78+.42*f3(s*14.))+ray*.22;
- vec3 L=normalize(vec3(-.5,.42,.86));float d=max(dot(N,L),0.);
+ // a young moon: L.z = -.6 lights (1-.6)/2 = 20% of the face, on the side turned to the sunset
+ vec3 L=normalize(vec3(.72,-.35,-.6));float d=max(dot(N,L),0.)*smoothstep(-.02,.05,dot(n,L));
  float a1=smoothstep(1.,.965,r);
- gl_FragColor=vec4(alb*(pow(d,.8)*1.18+.025),a1);}` });
+ gl_FragColor=vec4(alb*(pow(d,.55)*1.5+.035)*a1,a1);}` });
 R.setRenderTarget(moonRT); R.render(full(moonMat), flat); R.setRenderTarget(null);
 
 /* ---------- sky and sea ---------- */
 const U = {
-  res: { value: new T.Vector2() }, t: { value: 0 }, hz: { value: -.12 }, moon: { value: new T.Vector3(.35, .2, .2) }, cloud: { value: new T.Vector3(0, .1, .2) },
+  res: { value: new T.Vector2() }, t: { value: 0 }, hz: { value: -.12 }, moon: { value: new T.Vector3(.35, .2, .2) }, cloud: { value: new T.Vector3(0, .1, .2) }, clouds: { value: [new T.Vector4(), new T.Vector4(), new T.Vector4()] },
   star: { value: new T.Vector2() }, ptr: { value: new T.Vector2() }, rain: { value: .25 }, glow: { value: 1 }, flash: { value: 0 }, shoot: { value: 9 },
   tex: { value: moonRT.texture }, rip: { value: Array.from({ length: 8 }, () => new T.Vector3(0, 0, -99)) }
 };
 const sky = full(new T.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: VERT, fragmentShader: NOISE + `
-uniform vec2 res,star,ptr;uniform float t,hz,rain,glow,flash,shoot;uniform vec3 moon,cloud,rip[8];uniform sampler2D tex;
+uniform vec2 res,star,ptr;uniform float t,hz,rain,glow,flash,shoot;uniform vec3 moon,cloud,rip[8];uniform vec4 clouds[3];uniform sampler2D tex;
 const float F=1.2;
 vec3 grad(float y){y=max(y,0.);
- vec3 c=mix(vec3(1.,.55,.42),vec3(.86,.27,.36),smoothstep(0.,.13,y));
- c=mix(c,vec3(.46,.09,.27),smoothstep(.08,.34,y));return mix(c,vec3(.115,.022,.125),smoothstep(.25,.72,y));}
+ vec3 c=mix(vec3(.13,.17,.29),vec3(.075,.10,.21),smoothstep(0.,.13,y));
+ c=mix(c,vec3(.035,.048,.125),smoothstep(.08,.34,y));return mix(c,vec3(.012,.016,.05),smoothstep(.25,.72,y));}
 float puff(vec2 q){float s=-1.;
  s=max(s,.50-length((q-vec2(-.05,.12))*vec2(1.,1.05)));s=max(s,.40-length(q-vec2(.42,.02)));s=max(s,.36-length(q-vec2(-.48,-.02)));
  s=max(s,.25-length((q-vec2(.80,-.12))*vec2(.9,1.1)));s=max(s,.24-length((q-vec2(-.84,-.13))*vec2(.9,1.1)));
@@ -78,26 +79,39 @@ void main(){
  vec2 mp=moon.xy;
  if(p.y>hz){
   float y=p.y-hz;col=grad(y);
+  // the Milky Way, leaning across the sky
+  vec2 b0=mat2(.8,-.6,.6,.8)*(sp-vec2(-.12,.2));float dust=fbm(b0*vec2(3.,5.)+7.),mw=exp(-b0.y*b0.y*26.)*smoothstep(.05,.35,y);
+  col+=mix(vec3(.07,.09,.19),vec3(.21,.17,.22),dust)*mw*smoothstep(.28,.72,dust);vec3 bg=col;
   vec2 g=sp*res.y/3.2;vec2 id=floor(g);float s=h1(id);
-  if(s>.9965){float b=(s-.9965)/.0035;col+=vec3(1.,.9,.85)*b*b*smoothstep(.12,.5,y)*exp(-dot(fract(g)-.5,fract(g)-.5)*14.)*(.65+.35*sin(t*(1.+b*3.)+s*900.));}
+  float s0=.9925-.006*mw;if(s>s0){float b=(s-s0)/(1.-s0);col+=mix(vec3(.75,.85,1.),vec3(1.,.9,.78),fract(s*7919.))*(.28+1.5*b*b)*smoothstep(.02,.3,y)*exp(-dot(fract(g)-.5,fract(g)-.5)*14.)*(.65+.35*sin(t*(1.+b*3.)+s*900.));}
   vec2 q=sp-star;float d=length(q);
   col+=vec3(1.,.93,.88)*(exp(-d*330.)*2.2+.0016/(d+.004)*exp(-d*22.)+(exp(-abs(q.x)*900.)*exp(-abs(q.y)*48.)+exp(-abs(q.y)*900.)*exp(-abs(q.x)*48.))*(.6+.3*sin(t*2.3)));
   if(shoot<1.4){vec2 a=star,dir=normalize(vec2(.82,-.36));vec2 hd=a+dir*shoot*.95,v=sp-hd;float al=dot(v,-dir),pr=length(v+dir*al);
    col+=vec3(1.,.92,.85)*exp(-pr*700.)*step(0.,al)*exp(-al*7.)*(1.-shoot/1.4)*2.2;}
   vec2 m=(p+ptr*vec2(.018,.012)-mp)/moon.z;float md=length(m);
-  col+=vec3(1.,.7,.58)*(.34*exp(-max(md-1.,0.)*1.5)+.16*exp(-max(md-1.,0.)*.45))*glow;
-  if(md<1.02){vec4 k=texture2D(tex,m/2.04+.5);col=mix(col,k.rgb*vec3(1.05,.97,.9)*(.86+.2*glow)+grad(y)*.13,k.a);}
+  // the air glows in front of the moon, so its light is added to the sky and its dark side stays sky
+  if(md<1.02){vec4 k=texture2D(tex,m/2.04+.5);col=mix(col,bg,k.a)+k.rgb*vec3(1.05,.97,.9)*(.86+.2*glow);}
+  float gd=length(m-vec2(.62,-.3));
+  col+=vec3(.62,.72,1.)*(.1*exp(-gd*.9)+.045*exp(-gd*.3))*glow;
   vec2 c=vec2(sp.x*1.5+t*.006,y*5.2);float wr=n2(c*2.)*.6,n=fbm(c*1.5+wr),n1=y<.6?fbm((c+normalize(mp-p)*vec2(.12,.3))*1.5+wr):n;
   float den=smoothstep(.5,.82,n)*smoothstep(.0,.1,y)*(1.-smoothstep(.28,.6,y));
-  col=mix(col,mix(vec3(.42,.1,.25),vec3(1.,.72,.62),clamp(.45+(n-n1)*3.+.4*exp(-md*.6),0.,1.)),den*.62);
+  col=mix(col,mix(vec3(.035,.045,.10),vec3(.19,.23,.36),clamp(.45+(n-n1)*3.+.4*exp(-md*.6),0.,1.)),den*.62);
+  float ex=.5*res.x/res.y+cloud.z*1.6;
+  for(int i=0;i<3;i++){vec4 k=clouds[i];vec2 kc=vec2(mod(k.x+t*k.w+ex,2.*ex)-ex,k.y);
+   vec2 u=(p+ptr*vec2(.024,.014)-kc)/k.z*vec2(i==1?-1.:i==2?1.25:1.,i==2?1.15:1.);
+   if(abs(u.x)<1.5&&abs(u.y)<1.){float e=puff(u),al=smoothstep(.0,.24,e);
+    if(al>0.){vec2 l=normalize(mp-kc+vec2(0.,.12))*vec2(i==1?-1.:1.,1.);float e1=puff(u+l*.18);
+     float li=clamp(.6+(e-e1)*1.6,0.,1.);
+     vec3 cc=mix(vec3(.055,.07,.15),vec3(.44,.49,.64),smoothstep(.1,.95,li*(.7+.3*smoothstep(-.4,.5,u.y))));
+     col=mix(col,cc,al*.82);}}}
   vec2 u=(p+ptr*vec2(.034,.02)-cloud.xy-vec2(sin(t*.12)*.012,0.))/cloud.z;
   if(abs(u.x)<1.5&&abs(u.y)<1.){float e=puff(u),al=smoothstep(.0,.2,e);
    if(al>0.){vec2 l=normalize(mp-cloud.xy+vec2(0.,.12));float e1=puff(u+l*.16),e2=puff(u+l*.38);
     float li=clamp(.62+(e-e1)*1.5+(e-e2)*.8,0.,1.);
-    vec3 cc=mix(vec3(.50,.20,.33),vec3(1.,.93,.88),smoothstep(.1,.95,li*(.72+.36*smoothstep(-.4,.5,u.y))));
-    cc+=vec3(1.,.8,.7)*(1.-al)*.35+vec3(.9,.85,1.)*flash*exp(-dot(u,u)*2.5);
+    vec3 cc=mix(vec3(.09,.11,.21),vec3(.78,.82,.93),smoothstep(.1,.95,li*(.72+.36*smoothstep(-.4,.5,u.y))));
+    cc+=vec3(.35,.42,.6)*(1.-al)*.25+vec3(.9,.85,1.)*flash*exp(-dot(u,u)*2.5);
     col=mix(col,cc,al*.97);}}
-  col+=vec3(1.,.42,.3)*exp(-y*24.)*.16;
+  col+=vec3(.35,.45,.65)*exp(-y*24.)*.1;
  }else{
   float d=1./max(hz-p.y,.002);vec2 w=vec2((p.x)*d+ptr.x*.35,-F*d);
   float far=1./(1.+d*.05);vec2 e=vec2(.012+d*.0035,0.);
@@ -106,16 +120,16 @@ void main(){
   float fr=.05+.95*pow(1.-max(dot(-rd,n),0.),4.);
   vec3 ml=normalize(vec3(mp.x,max(mp.y-hz,.02),-F));
   vec3 rc=grad(r.y/max(-r.z,.15)*F*.85);
-  col=mix(vec3(.20,.018,.095)+vec3(.35,.05,.13)*max(h*4.,0.),rc*.9,clamp(fr,0.,1.));
+  col=mix(vec3(.008,.014,.038)+vec3(.03,.05,.11)*max(h*4.,0.),rc*.9,clamp(fr,0.,1.));
   float md=max(dot(r,ml),0.);
-  col+=vec3(1.,.8,.66)*(pow(md,900.)*5.+pow(md,120.)*.75+pow(md,14.)*.14)*glow*smoothstep(-.1,.12,mp.y-hz);
+  col+=vec3(.5,.56,.66)*(pow(md,1400.)*1.3+pow(md,160.)*.38+pow(md,14.)*.08)*glow*smoothstep(-.1,.12,mp.y-hz);
   col=mix(col,grad(0.)*.93,smoothstep(26.,170.,d)*.8);
  }
  vec2 rq=p-cloud.xy;float zone=smoothstep(cloud.z*1.0,cloud.z*.55,abs(rq.x))*smoothstep(0.,-.12,rq.y+cloud.z*.2)*smoothstep(hz-.05,hz+.03,p.y);
  zone=max(zone*min(rain*2.2,1.),smoothstep(.45,1.,rain));
  if(zone>.01){float a=0.;for(int i=0;i<3;i++){float k=float(i),N=70.+k*46.;vec2 q=vec2((p.x+p.y*.06)*N,p.y*(3.2+k)+t*(3.4-k*.5));float c=floor(q.x),j=h1(vec2(c,k));q.y+=j*17.;
    float o=h1(vec2(c,floor(q.y)+k*9.)),f=fract(q.y);a+=step(.45,o)*smoothstep(.5,.0,abs(fract(q.x)-.5))*smoothstep(.0,.05,f)*smoothstep(.42,.05,f)*(.5-k*.11);}
-  col+=vec3(1.,.86,.82)*a*zone*.75;}
+  col+=vec3(.7,.8,1.)*a*zone*.5;}
  col*=1.-.22*dot(p*vec2(res.y/res.x,1.),p*vec2(res.y/res.x,1.))*2.;
  col+=(h1(gl_FragCoord.xy+fract(t))-.5)/170.;
  gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(.96)),1.);}` }));
@@ -125,9 +139,9 @@ const world = new T.Scene(), cam = new T.PerspectiveCamera();
 cam.position.y = 1;
 const envS = new T.Scene();
 envS.add(new T.Mesh(new T.SphereGeometry(10, 24, 16), new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'varying vec3 v;void main(){vec3 c=mix(vec3(1.,.42,.36),vec3(.22,.04,.17),smoothstep(0.,.8,v.y));c=mix(c,vec3(.2,.02,.08),smoothstep(0.,-.3,v.y));c+=vec3(9.,7.,5.5)*smoothstep(.93,.97,dot(v,normalize(vec3(.4,.6,-.5))));gl_FragColor=vec4(c,1.);}' })));
+  fragmentShader: 'varying vec3 v;void main(){vec3 c=mix(vec3(.34,.36,.52),vec3(.05,.06,.14),smoothstep(0.,.8,v.y));c=mix(c,vec3(.04,.04,.09),smoothstep(0.,-.3,v.y));c+=vec3(6.5,7.,8.)*smoothstep(.93,.97,dot(v,normalize(vec3(.4,.6,-.5))));gl_FragColor=vec4(c,1.);}' })));
 world.environment = new T.PMREMGenerator(R).fromScene(envS, .02).texture;
-const key = new T.DirectionalLight(0xffe0cc, 2.6), front = new T.DirectionalLight(0xffc4b4, 2.1);
+const key = new T.DirectionalLight(0xd3deff, 2.4), front = new T.DirectionalLight(0xffd6cc, 1.6);
 front.position.set(-2, 3, 4); world.add(key, front);
 
 const petalG = new T.PlaneGeometry(1, 1, 8, 10), pp = petalG.attributes.position, pc = [];
@@ -155,50 +169,83 @@ const nF = small ? 170 : 380, floatI = new T.InstancedMesh(petalG, petalM, nF), 
 const nA = small ? 34 : 64, airI = new T.InstancedMesh(petalG, petalM, nA), airs = [];
 for (const m of [roseI, floatI, airI]) { m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); world.add(m); }
 
-/* ---------- the red fish ---------- */
+/* ---------- the red parrot fish: deep round body, humped back, small beak, golden eyes, trailing fins ---------- */
 const fish = new T.Group(), bends = [];
-const skin = document.createElement('canvas'); skin.width = 1024; skin.height = 512;
-{ // u runs nose to tail, v runs around the body; back is at the middle
-  const g = skin.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 512);
-  [[0, '#f7b79c'], [.1, '#ee7a55'], [.22, '#d41f1c'], [.4, '#b00716'], [.5, '#5f0210'], [.6, '#b00716'], [.78, '#d41f1c'], [.9, '#ee7a55'], [1, '#f7b79c']].forEach(s => l.addColorStop(...s));
-  g.fillStyle = l; g.fillRect(0, 0, 1024, 512);
-  for (let x = 250, c = 0; x < 960; x += 17, c++) for (let y = -10; y < 520; y += 26) {
-    const yy = y + (c % 2) * 13; g.beginPath(); g.arc(x, yy, 15, -1.45, 1.45);
-    g.strokeStyle = 'rgba(70,0,12,.42)'; g.lineWidth = 2; g.stroke();
-    g.beginPath(); g.arc(x - 3, yy, 12, -1.1, .4); g.strokeStyle = 'rgba(255,205,175,.36)'; g.lineWidth = 2.5; g.stroke();
-  }
-  for (const s of [-1, 1]) {
-    g.strokeStyle = 'rgba(80,0,12,.6)'; g.lineWidth = 6; g.beginPath(); g.ellipse(190, 256 + s * 128, 46, 84, 0, -1.4, 1.4); g.stroke();
-  }
-}
-const skinT = new T.CanvasTexture(skin); skinT.colorSpace = T.SRGBColorSpace; skinT.anisotropy = 4;
-const prof = u => .195 * Math.pow(Math.sin(Math.PI * Math.pow(u * .97 + .004, .64)), .92) + .03 * u;
 const add = (geo, mat) => { const m = new T.Mesh(geo, mat); bends.push([geo.attributes.position, geo.attributes.position.array.slice()]); fish.add(m); return m; };
 {
-  const a = 26, b = 48, pos = [], uv = [], ix = [];
-  for (let i = 0; i <= b; i++) for (let j = 0; j <= a; j++) {
-    const u = i / b, th = j / a * Math.PI * 2, r = prof(u), cy = -Math.cos(th);
-    pos.push(.5 - u, cy * r * (cy < 0 ? .92 : 1), Math.sin(th) * r * .56); uv.push(u, 1 - j / a);
-    if (i < b && j < a) { const q = i * (a + 1) + j; ix.push(q, q + 1, q + a + 1, q + 1, q + a + 2, q + a + 1); }
-  }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
-  add(g, new T.MeshPhysicalMaterial({ map: skinT, roughness: .32, metalness: .12, clearcoat: 1, clearcoatRoughness: .12, side: T.DoubleSide, envMapIntensity: .6 }));
-  const fc = document.createElement('canvas'); fc.width = fc.height = 256; const x = fc.getContext('2d');
-  x.fillStyle = '#e2361f'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 256; i += 9) { x.strokeStyle = i % 2 ? 'rgba(110,0,14,.55)' : 'rgba(255,190,150,.5)'; x.lineWidth = 3; x.beginPath(); x.moveTo(256, 128 + (i - 128) * .3); x.lineTo(0, i); x.stroke(); }
-  const ft = new T.CanvasTexture(fc); ft.colorSpace = T.SRGBColorSpace;
-  const fin = new T.MeshPhysicalMaterial({ map: ft, transparent: true, opacity: .88, side: T.DoubleSide, roughness: .35, clearcoat: .7, emissive: 0x5a0a08 });
-  const shape = (pts, z = 0, tilt = 0) => {
-    const s = new T.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.quadraticCurveTo(...pts[i]);
-    const g = new T.ShapeGeometry(s, 14), p = g.attributes.position, u = g.attributes.uv; g.computeBoundingBox(); const B = g.boundingBox;
-    for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i); u.setXY(i, (X - B.min.x) / (B.max.x - B.min.x), (Y - B.min.y) / (B.max.y - B.min.y)); if (z) p.setXYZ(i, X, Y, z + Math.sign(z) * Math.abs(Y + .05) * tilt); }
-    g.computeVertexNormals(); add(g, fin);
+  // side outline, nose to tail: [along, back, belly, half thickness]
+  const P = [[0, 0, -.045, .014], [.03, .056, -.086, .05], [.09, .136, -.14, .088], [.17, .206, -.184, .113], [.24, .238, -.206, .122], [.31, .284, -.23, .133], [.42, .326, -.25, .14], [.55, .314, -.24, .127], [.7, .232, -.182, .09], [.82, .144, -.118, .055], [.92, .1, -.08, .033], [1, .1, -.08, .014]];
+  const body = (u, k) => {
+    let i = 0; while (i < P.length - 2 && u > P[i + 1][0]) i++;
+    const sl = j => { const a = P[Math.max(j - 1, 0)], b = P[Math.min(j + 1, P.length - 1)]; return (b[k] - a[k]) / (b[0] - a[0]); };
+    const a = P[i], b = P[i + 1], h = b[0] - a[0], t = Math.min(1, (u - a[0]) / h), t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * h * sl(i) + (3 * t2 - 2 * t3) * b[k] + (t3 - t2) * h * sl(i + 1);
   };
-  shape([[-.44, 0], [-.6, .06, -.86, .3], [-.76, .1, -.71, 0], [-.76, -.1, -.86, -.27], [-.6, -.06, -.44, 0]]);
-  shape([[.14, .17], [.08, .36, -.1, .33], [-.12, .22, -.27, .12], [-.05, .17, .14, .17]]);
-  shape([[-.12, -.13], [-.2, -.27, -.3, -.24], [-.27, -.14, -.3, -.07], [-.2, -.09, -.12, -.13]]);
-  for (const s of [-1, 1]) shape([[.2, -.06], [.1, -.27, -.04, -.25], [.02, -.14, .13, -.04], [.17, -.04, .2, -.06]], s * .1, .7);
-  const white = new T.MeshPhysicalMaterial({ color: 0xffdf9a, roughness: .15, clearcoat: 1 }), black = new T.MeshPhysicalMaterial({ color: 0x060205, roughness: .05, clearcoat: 1 });
-  for (const s of [-1, 1]) for (const [r, z, m] of [[.024, .062, white], [.016, .076, black]]) { const e = new T.Mesh(new T.SphereGeometry(r, 16, 12), m); e.position.set(.375, .035, s * z); fish.add(e); }
+  const X = u => .5 - .9 * u, side = (u, y) => { const a = body(u, 1), b = body(u, 2), c = (2 * y - a - b) / (a - b); return body(u, 3) * Math.sqrt(Math.max(0, 1 - c * c)); };
+  const canvas2 = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const tex = (c, srgb = true) => { const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+  // skin, painted as seen from the side; the grey copy gives the scales their relief
+  const w = 1024, h = 683, S = w / .9, [skin, g] = canvas2(w, h), [relief, q] = canvas2(w, h), py = y => (.34 - y) * S;
+  const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), css = (c, a = 1) => `rgba(${c.map(v => Math.max(0, Math.min(255, Math.round(v)))).join()},${a})`;
+  const tone = (x, y) => { const u = Math.min(1, Math.max(0, x / w)), a = body(u, 1), b = body(u, 2), v = Math.min(1, Math.max(0, (a - (.34 - y / S)) / (a - b))); return v < .45 ? mixc([158, 12, 6], [226, 34, 10], v / .45) : mixc([226, 34, 10], [255, 128, 62], Math.pow((v - .45) / .55, 1.5)); };
+  for (let x = 0; x < w; x += 8) for (let y = 0; y < h; y += 8) { g.fillStyle = css(tone(x + 4, y + 4)); g.fillRect(x, y, 8, 8); }
+  q.fillStyle = '#808080'; q.fillRect(0, 0, w, h);
+  const gill = y => 268 + 52 * Math.sqrt(Math.max(0, 1 - Math.pow((y - py(-.01)) / 200, 2)));
+  for (let x = w + 12, c = 0; x > 215; x -= 21, c++) for (let y = -14 + (c % 2) * 15; y < h + 20; y += 30) { // tail first, so each scale lies over the one behind it
+    if (x < gill(y) - 6 && y > py(.2)) continue;
+    const r = 21, k = tone(x, y), j = rnd(-13, 13), f = g.createRadialGradient(x - 8, y, 2, x, y, r);
+    f.addColorStop(0, css(mixc(k, [70, 0, 0], .2).map(v => v + j))); f.addColorStop(.62, css(k.map(v => v + j))); f.addColorStop(.88, css(mixc(k, [255, 176, 110], .3))); f.addColorStop(1, css(mixc(k, [60, 0, 0], .45)));
+    g.fillStyle = f; g.beginPath(); g.ellipse(x, y, r, 18, 0, 0, 7); g.fill();
+    const b = q.createLinearGradient(x - r, 0, x + r, 0); b.addColorStop(0, '#4a4a4a'); b.addColorStop(.85, '#c8c8c8'); b.addColorStop(1, '#8a8a8a');
+    q.fillStyle = b; q.beginPath(); q.ellipse(x, y, r, 18, 0, 0, 7); q.fill();
+  }
+  for (let i = 0; i < 1500; i++) { const x = rnd(0, 300), y = rnd(0, h); if (x < gill(y)) { g.fillStyle = Math.random() < .5 ? 'rgba(255,170,100,.09)' : 'rgba(90,0,0,.09)'; g.beginPath(); g.arc(x, y, rnd(1, 5), 0, 7); g.fill(); } }
+  const line = (c, f, cols) => { for (const [lw, s] of cols) { c.lineWidth = lw; c.strokeStyle = s; c.beginPath(); f(c); c.stroke(); } };
+  const cover = c => { for (let y = py(.16); y < py(-.19); y += 6) c.lineTo(gill(y), y); };
+  line(g, cover, [[22, 'rgba(90,0,0,.13)'], [12, 'rgba(80,0,0,.2)'], [4, 'rgba(60,0,0,.5)']]); line(q, cover, [[14, 'rgba(0,0,0,.35)'], [6, 'rgba(0,0,0,.6)']]);
+  const cheek = c => c.arc(150, py(.02), 88, -.5, .75); line(g, cheek, [[12, 'rgba(90,0,0,.1)'], [4, 'rgba(90,0,0,.2)']]); line(q, cheek, [[8, 'rgba(0,0,0,.3)']]);
+  const wet = { clearcoat: 1, clearcoatRoughness: .16 };
+
+  const a = 40, n = 72, pos = [], uv = [], ix = [];
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= a; j++) {
+    const u = Math.pow(i / n, 1.25), th = j / a * Math.PI * 2, t = body(u, 1), b = body(u, 2), y = (t + b) / 2 + Math.cos(th) * (t - b) / 2;
+    pos.push(X(u), y, Math.sin(th) * body(u, 3)); uv.push(u, 1 - py(y) / h);
+    if (i < n && j < a) { const k = i * (a + 1) + j; ix.push(k, k + a + 1, k + 1, k + 1, k + a + 1, k + a + 2); }
+  }
+  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(ix); geo.computeVertexNormals();
+  add(geo, new T.MeshPhysicalMaterial({ color: 0xcfc0c6, map: tex(skin), bumpMap: tex(relief, false), bumpScale: 1.6, roughness: .42, metalness: .05, side: T.DoubleSide, envMapIntensity: .7, ...wet }));
+
+  // fins: thin skin between rays, clearer towards a frayed edge
+  const [fc, x] = canvas2(512, 256);
+  for (let i = 0; i < 512; i++) { const ray = Math.pow(.5 + .5 * Math.cos(i / 512 * Math.PI * 2 * 17), 3), l = x.createLinearGradient(0, 256, 0, 0), c = mixc([238, 62, 20], [150, 10, 4], ray); l.addColorStop(0, css(c, .97)); l.addColorStop(.5, css(c, .5 + .36 * ray)); l.addColorStop(.93 + .05 * ray, css(mixc(c, [255, 140, 80], .4), .3 + .4 * ray)); l.addColorStop(1, css(c, 0)); x.fillStyle = l; x.fillRect(i, 0, 1, 256); }
+  const fin = new T.MeshPhysicalMaterial({ map: tex(fc), transparent: true, depthWrite: false, side: T.DoubleSide, roughness: .4, color: 0xd8c8cc, emissive: 0x240402, envMapIntensity: .6, ...wet });
+  const web = (root, tip, wave = .012) => {
+    const A = new T.CatmullRomCurve3(root.map(p => new T.Vector3(...p))), B = new T.CatmullRomCurve3(tip.map(p => new T.Vector3(...p))), I = 48, J = 10, ps = [], us = [], id = [];
+    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) {
+      const s = i / I, v = j / J, p = A.getPoint(s).lerp(B.getPoint(s), v); ps.push(p.x, p.y, p.z + wave * v * Math.sin(s * 34) + wave * 1.6 * v * v * Math.sin(s * 7)); us.push(s, v);
+      if (i < I && j < J) { const k = i * (J + 1) + j; id.push(k, k + 1, k + J + 1, k + 1, k + J + 2, k + J + 1); }
+    }
+    const f = new T.BufferGeometry(); f.setAttribute('position', new T.Float32BufferAttribute(ps, 3)); f.setAttribute('uv', new T.Float32BufferAttribute(us, 2)); f.setIndex(id); f.computeVertexNormals(); add(f, fin);
+  };
+  const edge = (k, from, to, dy) => Array.from({ length: 7 }, (_, i) => { const u = from + (to - from) * i / 6; return [X(u), body(u, k) + dy, 0]; });
+  web(edge(1, .29, .93, -.014), [[.23, .29, 0], [.13, .385, 0], [-.02, .43, 0], [-.18, .425, 0], [-.35, .39, 0], [-.56, .31, 0], [-.45, .13, 0]]);
+  web(edge(2, .62, .93, .014), [[-.07, -.24, 0], [-.15, -.34, 0], [-.27, -.385, 0], [-.42, -.36, 0], [-.55, -.27, 0], [-.45, -.11, 0]]);
+  web([[-.385, .095, 0], [-.395, .01, 0], [-.385, -.075, 0]], [[-.57, .19, 0], [-.68, .2, 0], [-.715, .1, 0], [-.72, .01, 0], [-.715, -.08, 0], [-.68, -.18, 0], [-.57, -.17, 0]], .016);
+  for (const s of [-1, 1]) {
+    web([[.16, -.215, s * .05], [.09, -.232, s * .05]], [[.13, -.34, s * .09], [.05, -.42, s * .11], [-.03, -.4, s * .1], [.0, -.28, s * .07]]);
+    const z = side(.335, -.05); web([[.2, -.015, s * (z - .004)], [.195, -.085, s * (z - .006)]], [[.09, .045, s * (z + .05)], [.02, .0, s * (z + .085)], [.0, -.08, s * (z + .1)], [.05, -.16, s * (z + .08)], [.13, -.16, s * (z + .04)]], .006);
+  }
+
+  // eyes: black pupil in a gold ring under a clear, wet dome
+  const [ec, e] = canvas2(256, 256), er = e.createRadialGradient(128, 128, 0, 128, 128, 128);
+  [[0, '#020102'], [.5, '#040203'], [.55, '#ffe08a'], [.64, '#f0a020'], [.82, '#c2500c'], [.92, '#3a0804'], [1, '#2a0402']].forEach(s => er.addColorStop(...s)); e.fillStyle = er; e.fillRect(0, 0, 256, 256);
+  const em = new T.MeshPhysicalMaterial({ map: tex(ec), roughness: .2, clearcoat: 1, clearcoatRoughness: .02 }), eg = new T.SphereGeometry(1, 28, 20);
+  { const p = eg.attributes.position, u = eg.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, .5 + p.getX(i) * .5, .5 + p.getY(i) * .5); }
+  for (const s of [-1, 1]) { const m = new T.Mesh(eg, em); m.scale.set(.043, .043, .026); m.position.set(X(.15), .072, s * (side(.15, .072) - .004)); m.rotation.y = s * .32; fish.add(m); }
+  // the small beak that never quite closes
+  const lip = new T.Mesh(new T.TorusGeometry(.021, .0105, 12, 24), new T.MeshPhysicalMaterial({ color: 0xe8401c, roughness: .4, ...wet })), gape = new T.Mesh(new T.CircleGeometry(.02, 20), new T.MeshStandardMaterial({ color: 0x1c0202, roughness: 1 }));
+  lip.scale.set(.75, 1.15, 1.1); lip.rotation.y = gape.rotation.y = Math.PI / 2; lip.position.set(.5, -.022, 0); gape.position.set(.502, -.022, 0); gape.scale.set(.75, 1.15, 1); fish.add(lip, gape);
 }
 R.localClippingEnabled = true;
 const surface = [new T.Plane(new T.Vector3(0, 1, 0), .01)]; fish.traverse(o => { if (o.material) o.material.clippingPlanes = surface; });
@@ -218,16 +265,19 @@ function layout() {
   W = head.clientWidth; H = head.clientHeight; asp = W / H; tall = asp < .95 || W <= 760; head.classList.toggle('tall', tall);
   R.setPixelRatio(pr); R.setSize(W, H, false); sizeSky();
   const h = U.hz.value = tall ? -.2 : -.14, e = asp / 2;
-  const mr = tall ? Math.min(.125, asp * .235) : Math.min(.235, asp * .15), mx = tall ? e - mr * 1.18 : e * .56; moonY = tall ? .5 - mr - .035 : .215;
+  const mr = tall ? .042 : .055, mx = tall ? e * .56 : e * .6; moonY = tall ? .4 : .29;
   U.moon.value.set(mx, moonY, mr);
   const cz = tall ? Math.min(.105, asp * .2) : Math.min(.165, asp * .11), cx = tall ? -e + cz * 1.25 : e * .06, cy = tall ? .2 : .2; U.cloud.value.set(cx, cy, cz);
+  const KC = U.clouds.value;
+  if (tall) { KC[0].set(e * .25, .08, cz * .62, .004); KC[1].set(-e * .15, .34, cz * .46, .003); KC[2].set(e * .7, .27, cz * .38, .0025); }
+  else { KC[0].set(-e * .5, .31, cz * .6, .005); KC[1].set(e * .3, .04, cz * .5, .004); KC[2].set(-e * .78, .12, cz * .42, .003); }
   U.star.value.set(tall ? -e + .1 : -e * .72, tall ? .425 : .385);
   const M = cam.projectionMatrix.elements; M.fill(0); const n = .1, f = 100;
   M[0] = 2 * F / asp; M[5] = 2 * F; M[9] = -2 * h; M[10] = -(f + n) / (f - n); M[11] = -1; M[14] = -2 * f * n / (f - n);
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   const fx = tall ? e * .5 : e * .58; jump = { x: fx * 4.4 / F, z: -4.4 };
   key.position.set(mx * 6, 4.5, -3.2);
-  place('moon', mx, moonY, mr * 2, mr * 2); place('cloud', cx, cy, cz * 2.3, cz * 1.25);
+  place('moon', mx, moonY, mr * 3, mr * 3); place('cloud', cx, cy, cz * 2.3, cz * 1.25);
   place('rain', cx, tall ? .095 : cy - cz * 1.45, cz * 1.7, tall ? .07 : cz * 1.6); place('star', U.star.value.x, U.star.value.y - .012, .17, .08);
   place('fish', fx, h - (tall ? .055 : .06), tall ? .2 : .3, tall ? .13 : .2); place('roses', tall ? -e + .19 : e * .45, tall ? -.465 : -.45, .34, .06);
   spB = e;
@@ -285,7 +335,7 @@ function step(dt) {
   if (!calm && t > nextLeap) { nextLeap = t + rnd(7, 11); jumpNow(); }
   fish.visible = leap >= 0;
   if (leap >= 0) { // swims right to left: the model's nose points along +x, so it is turned round
-    leap += dt / 1.75; const s = Math.min(leap, 1), up = 4 * (tall ? 1.3 : 1.45), k = tall ? .68 : 1.15, span = tall ? 1.5 : 2.1;
+    leap += dt / 1.75; const s = Math.min(leap, 1), up = 4 * (tall ? 1.3 : 1.45), k = tall ? .54 : 1.05, span = tall ? 1.5 : 2.1;
     fish.position.set(jump.x + span / 2 - span * s, -.35 + up * s * (1 - s), jump.z); fish.scale.setScalar(k);
     fish.rotation.set(0, Math.PI + .25 * Math.sin(t * 2), Math.atan2(up * (1 - 2 * s), span) * .82, 'YXZ');
     for (const [p, o] of bends) { const a = p.array; for (let i = 0; i < a.length; i += 3) { const u = .5 - o[i]; a[i + 2] = o[i + 2] + .1 * u * u * Math.sin(u * 4 - t * 13); } p.needsUpdate = true; }

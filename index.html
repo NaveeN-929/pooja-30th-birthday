@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Your birthday songs</title>
-<meta name="claude:search" content="A birthday gift page of love songs. Each song has a photo, a short personal note and a play button. It opens on a moving 3D dusk with a moon, cloud, rain, star, leaping fish and a sea of roses that each play a song when touched. Also a musical love letter, playlist gift or digital mixtape.">
+<meta name="claude:search" content="A birthday gift page of love songs. Each song has a photo, a short personal note and a play button. It opens on a moving 3D night sky with a moon, cloud, rain, star, leaping fish and a sea of roses that each play a song when touched. Also a musical love letter, playlist gift or digital mixtape.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,12 +20,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 svg{display:block}
 
 /* opening picture */
-header{position:relative;height:calc(100svh - 74px);min-height:640px;max-height:940px;overflow:hidden;background:linear-gradient(#8e1a50,#d8466f 42%,#ff9d8f 74%);color:var(--milk)}
+header{position:relative;height:calc(100svh - 74px);min-height:640px;max-height:940px;overflow:hidden;background:linear-gradient(#050818,#0e1738 42%,#26355f 74%);color:var(--milk)}
 header :focus-visible{outline-color:#fff}
 .thing{position:absolute;padding:0;text-align:center;font-size:14px;line-height:1.3;color:var(--milk)}
 .thing svg{width:100%;height:auto;overflow:visible}
 .moon{width:clamp(210px,34vw,430px);right:7%;top:6%}
-.moon span{position:absolute;inset:auto 0 24%;color:#8e1a50}
+.moon span{position:absolute;inset:auto 0 20%}
 .cloud{width:clamp(170px,25vw,320px);right:31%;top:33%}
 .cloud span{position:absolute;inset:auto 0 16%;color:#8e1a50}
 .rain{width:clamp(110px,14vw,180px);right:36%;top:51%}
@@ -55,14 +55,14 @@ header :focus-visible{outline-color:#fff}
 
 /* the same picture, alive (scene.js) */
 #gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
-.live{background:#3a0721}
+.live{background:#050818}
 .live .sea,.live .thing svg{display:none}
 .live .thing{right:auto;bottom:auto;transform:translate(-50%,-50%);border-radius:50%;z-index:2}
-.live .thing span,.live .roses{color:#fff;background:#3a072199;padding:2px 10px;border-radius:12px}
+.live .thing span,.live .roses{color:#fff;background:#0a1030b3;padding:2px 10px;border-radius:12px}
 .live .thing span{position:absolute;inset:100% auto auto 50%;transform:translateX(-50%);width:max-content;font-size:14px}
 .live .roses{width:max-content!important;min-height:0;height:auto!important}.live .roses::after{content:"";position:absolute;inset:-12px 0}
 .live .cloud span{inset:auto auto 100% 50%}
-.live .hello{text-shadow:0 2px 18px #5a0b33aa;pointer-events:none}
+.live .hello{text-shadow:0 2px 18px #050818cc;pointer-events:none}
 .live .go{pointer-events:auto;text-shadow:none;transition:transform .25s}
 .live .go:hover{transform:scale(1.05)}
 .live.tall .hello{top:49%;width:auto;right:20px}
@@ -113,7 +113,7 @@ article{flex:0 0 calc((100% - 44px)/3);background:var(--milk);color:var(--ink);b
 #words .sign{font:600 28px Arima,serif;color:var(--rose)}
 
 /* player */
-#bar{position:fixed;inset:auto 0 0;z-index:9;background:var(--ink);color:var(--milk);display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px max(3vw,12px)}
+#bar{position:fixed;inset:auto 0 0;z-index:9;background:#080d22;color:var(--milk);display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px max(3vw,12px)}
 #bar :focus-visible{outline-color:#fff}
 #bar button{width:44px;height:44px;padding:0;display:grid;place-items:center}
 #bar svg{width:20px}
@@ -133,12 +133,12 @@ article{flex:0 0 calc((100% - 44px)/3);background:var(--milk);color:var(--ink);b
 <body>
 <header>
   <button class="thing star" data-play="semmeena-vinmeena"><svg viewBox="0 0 40 40"><path d="M20 1q3 16 18 19-15 3-18 19-3-16-18-19 15-3 18-19z" fill="#fff8f2"/></svg><span>Vinmeen, the star</span></button>
-  <button class="thing moon" data-play="ilaiya-nila"><svg viewBox="0 0 400 400"><defs><clipPath id="m"><circle cx="200" cy="200" r="190"/></clipPath><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#ffd9c4"/></linearGradient></defs><circle cx="200" cy="200" r="190" fill="url(#mg)"/><g clip-path="url(#m)" fill="#f7bfae" opacity=".55"><path d="M400 90q-20 230-240 300h260z"/><ellipse cx="135" cy="120" rx="46" ry="34"/><ellipse cx="255" cy="95" rx="24" ry="18"/><ellipse cx="238" cy="205" rx="34" ry="25"/><ellipse cx="90" cy="215" rx="20" ry="16"/></g></svg><span>Ilaiya Nila, the young moon</span></button>
+  <button class="thing moon" data-play="ilaiya-nila"><svg viewBox="0 0 400 400"><path d="M200 130a70 70 0 0 1 0 140a42 70 0 0 0 0-140z" transform="rotate(26 200 200)" fill="#fff0e0"/></svg><span>Ilaiya Nila, the young moon</span></button>
   <button class="thing rain" data-play="thuli-thuli"><svg viewBox="0 0 160 120" fill="#fff8f2"><path id="d" d="M24 6q13 20 0 26-13-6 0-26z"/><use href="#d" x="52" y="12"/><use href="#d" x="104"/><use href="#d" x="22" y="48"/><use href="#d" x="80" y="52"/><use href="#d" x="2" y="84"/><use href="#d" x="52" y="88"/><use href="#d" x="108" y="82"/></svg><span>Thuli Thuli, the rain</span></button>
   <button class="thing cloud" data-play="venmegam-pennaga"><svg viewBox="0 0 320 170"><path d="M60 160a48 48 0 0 1-4-95 66 66 0 0 1 122-26 52 52 0 0 1 76 36 43 43 0 0 1 4 85z" fill="#fff8f2"/><path d="M60 160a48 48 0 0 1-46-60q22 32 80 27 70 16 110-6 50 14 96-12a43 43 0 0 1-42 51z" fill="#ffd3cd"/></svg><span>Venmegam, the white cloud</span></button>
   <div class="hello"><h1 id="hi">Happy birthday</h1><p id="intro"></p><button class="go" id="all">Play all the songs</button></div>
-  <button class="thing fish" data-play="semmeena-vinmeena"><svg viewBox="0 0 200 130"><path d="M150 66q34-44 46-40-14 32-8 42 8 22 2 46-20-4-40-48z" fill="#a80d20"/><path d="M8 78Q50 14 112 36q34 12 48 32-30 44-84 42Q30 106 8 78z" fill="#e3142b"/><path d="M8 78q60 26 152-10-30 44-84 42Q30 106 8 78z" fill="#a80d20"/><path d="M72 36q18-34 52-26-12 12-12 28z" fill="#ff5a52"/><path d="M62 46q14 26-2 56" fill="none" stroke="#ff8c8c" stroke-width="4"/><circle cx="40" cy="66" r="6" fill="#fff8f2"/><circle cx="39" cy="66" r="3" fill="#3a0721"/></svg><span>Semmeen, the red fish</span></button>
-  <div class="sea" aria-hidden="true"><svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 60q100-50 200 0t200 0 200 0 200 0 200 0 200 0v240H0z" fill="#e8567a"/><path d="M0 120q75-46 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0v180H0z" fill="#c92f63"/><path d="M0 190q120-54 240 0t240 0 240 0 240 0 240 0v110H0z" fill="#8e1a50"/><path d="M0 250q100-36 200 0t200 0 200 0 200 0 200 0 200 0v50H0z" fill="#5a0b33"/></svg></div>
+  <button class="thing fish" data-play="semmeena-vinmeena"><svg viewBox="0 0 200 130"><path d="M148 62q22-26 46-26-8 28 0 58-24 0-46-22z" fill="#c8260f"/><path d="M56 26Q104-8 176 22 158 38 140 52zM92 104q34 28 78 12-12-20-30-32z" fill="#c8260f"/><path d="M10 72Q26 38 54 26q54-22 98 36v10q-40 48-92 36Q24 98 10 72z" fill="#e3301a"/><path d="M10 72q56 34 142 0-40 48-92 36Q24 98 10 72z" fill="#ff8248" opacity=".7"/><path d="M62 42q18 28-2 56" fill="none" stroke="#8f0c08" stroke-width="3"/><circle cx="37" cy="58" r="8" fill="#f0a020"/><circle cx="37" cy="58" r="5" fill="#0a0406"/></svg><span>Semmeen, the red fish</span></button>
+  <div class="sea" aria-hidden="true"><svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path d="M0 60q100-50 200 0t200 0 200 0 200 0 200 0 200 0v240H0z" fill="#1b2a52"/><path d="M0 120q75-46 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0v180H0z" fill="#142044"/><path d="M0 190q120-54 240 0t240 0 240 0 240 0 240 0v110H0z" fill="#0d1733"/><path d="M0 250q100-36 200 0t200 0 200 0 200 0 200 0 200 0v50H0z" fill="#080f24"/></svg></div>
   <button class="thing roses" data-play="roja-kadale">Roja Kadale, the sea of roses</button>
 </header>
 <main id="main"></main>
@@ -158,7 +158,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3v18l14-9z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>';
 const HEART='<svg viewBox="0 -2 54 50" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M27 44C8 30 3 22 3 14a11 11 0 0 1 24-4 11 11 0 0 1 24 4c0 8-5 16-24 30z"/></svg>';
 const songs=G.chapters.flatMap(c=>c.songs);
-let cur=0;
+let cur=0,blob='',ready={},lock=null,asking=false;
 $('hi').textContent='Happy birthday, '+G.name;
 $('intro').textContent=G.intro;
 $('words').innerHTML=G.letter.map(p=>`<p>${esc(p)}</p>`).join('')+`<p class="sign">${esc(G.from)}</p>`;
@@ -175,7 +175,8 @@ function draw(){
 }
 function load(i){
   cur=(i+songs.length)%songs.length;const s=songs[cur];
-  au.src='songs/'+s.id+'.mp3';
+  const old=blob;blob=ready.id===s.id?ready.url:'';if(blob)ready={};
+  au.src=blob||'songs/'+s.id+'.mp3';if(old)URL.revokeObjectURL(old);
   const k=$('card');k.setAttribute('aria-label','Go to the card for '+s.title);k.firstChild.innerHTML=HEART+`<img src="photos/${s.id}.jpg" alt="" onerror="this.remove()">`;k.classList.remove('new');void k.offsetWidth;k.classList.add('new');say(s.title);$('seek').value=0;$('time').textContent='0:00';
   if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.by,album:s.film});
 }
@@ -192,11 +193,31 @@ $('pp').onclick=toggle;
 $('card').onclick=()=>$(songs[cur].id).scrollIntoView({block:'center'});
 $('next').onclick=()=>{load(cur+1);start()};
 $('prev').onclick=()=>{if(au.currentTime>4)au.currentTime=0;else{load(cur-1);start()}};
-au.onplay=au.onpause=draw;
+// keep the screen awake while a song plays; the browser drops the lock whenever the page is hidden, so ask again on return
+async function awake(){
+  if(!('wakeLock' in navigator)||asking)return;
+  const want=()=>!au.paused&&document.visibilityState==='visible';
+  if(want()&&!lock){
+    asking=true;
+    try{const l=await navigator.wakeLock.request('screen');lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null})}catch{}
+    asking=false;
+  }
+  if(!want()&&lock){const l=lock;lock=null;l.release().catch(()=>{})}
+}
+document.addEventListener('visibilitychange',awake);
+// if the phone is locked anyway: have the next song downloaded already, so the music does not stop between songs
+async function fetchNext(){
+  const s=songs[cur+1];if(!s||ready.id===s.id||!location.protocol.startsWith('http'))return;
+  if(ready.url)URL.revokeObjectURL(ready.url);
+  const mine=ready={id:s.id,url:''};
+  try{const r=await fetch('songs/'+s.id+'.mp3');if(!r.ok)return;const b=await r.blob();if(ready===mine)mine.url=URL.createObjectURL(b)}catch{}
+}
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+au.onplay=au.onpause=()=>{draw();awake();if('mediaSession' in navigator)navigator.mediaSession.playbackState=au.paused?'paused':'playing'};
 au.onended=()=>{if(cur<songs.length-1){load(cur+1);start()}else{load(0);draw()}};
-au.ontimeupdate=()=>{if(au.duration){$('seek').value=au.currentTime/au.duration*1000;$('time').textContent=fmt(au.currentTime)}};
+au.ontimeupdate=()=>{if(au.currentTime>8)fetchNext();if(au.duration){$('seek').value=au.currentTime/au.duration*1000;$('time').textContent=fmt(au.currentTime)}};
 $('seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
-if('mediaSession' in navigator)for(const [k,f] of [['nexttrack',()=>$('next').click()],['previoustrack',()=>$('prev').click()]])try{navigator.mediaSession.setActionHandler(k,f)}catch{}
+if('mediaSession' in navigator)for(const [k,f] of [['play',start],['pause',()=>au.pause()],['nexttrack',()=>$('next').click()],['previoustrack',()=>$('prev').click()]])try{navigator.mediaSession.setActionHandler(k,f)}catch{}
 load(0);draw();
 $('main').addEventListener('pointermove',e=>{const a=e.target.closest('article');if(!a)return;const b=a.getBoundingClientRect();a.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*7+'deg');a.style.setProperty('--rx',(.5-(e.clientY-b.top)/b.height)*7+'deg')});
 }
